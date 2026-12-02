@@ -18,7 +18,7 @@ Time::Time()
       minutes_(0) {}
 
 Time::Time(unsigned int minutes) {
-  hours_ = minutes / 60;
+  hours_ = (minutes / 60) % 24;
   minutes_ = minutes % 60;
 }
 
@@ -94,64 +94,105 @@ Time Time::operator-(unsigned int minutes) {
 }
 
 std::ostream& operator<<(std::ostream& out, const Time& time) {
-    out << time.hours_ << ":" << time.minutes_;
+    out << (time.hours_ < 10 ? "0" : "") << time.hours_ << ":"
+              << (time.minutes_ < 10 ? "0" : "") << time.minutes_;
     return out;
 }
 
+
 void Task() {
-  Time time1;
-  std::cout << "Default constructor" << std::endl;
-  std::cout << time1 << std::endl;
+    std::cout << "[1] Default constructor\n";
+    Time time1;
+    std::cout << "Created time: " << time1 << "\n\n";
 
-  std::cout << "Input constructor with minutes: ";
-  auto vec = GetVectorOfLine<int>(1);
-  std::cout << std::endl;
-  Time time2(vec[0]);
-  std::cout << time2 << std::endl;
 
-  std::cout << "Copy constructor (from the last user input)" << std::endl;
-  Time time3(time2);
-  std::cout << time3 << std::endl;
+    std::cout << "[2] Constructor with minutes\n";
+    std::cout << "Enter minutes: ";
+    auto vec = GetVectorOfLine<int>(1);
 
-  std::cout << "Add minutes in time (now is: "
-      << time2.GetMinutes() << " minutes and "
-      << time2.GetHours() << " hours): ";
-  vec = GetVectorOfLine<int>(1);
-  time2.AddMinutes(vec[0]);
-  std::cout << "After adding 35 minutes: ";
-  std::cout << time2 << std::endl;
+    Time time2(vec[0]);
+    std::cout << "Created time: " << time2 << "\n\n";
 
-  std::cout << "Prefix increment: ";
-  std::cout << time2 << std::endl;
 
-  std::cout << time2++ << std::endl;
-  std::cout << "Postfix increment: ";
-  std::cout << time2 << std::endl;
+    std::cout << "[3] Copy constructor\n";
+    Time time3(time2);
+    std::cout << "Original time: " << time2 << "\n";
+    std::cout << "Copied time:   " << time3 << "\n\n";
 
-  --time2;
-  std::cout << "Prefix decrement: ";
-  std::cout << time2 << std::endl;
 
-  time2--;
-  std::cout << "Postfix decrement: ";
-  std::cout << time2 << std::endl;
+    std::cout << "[4] AddMinutes()\n";
+    std::cout << "Current time: " << time2 << "\n";
+    std::cout << "Enter minutes to add: ";
 
-  short int hours = static_cast<short int>(time2);
-  std::cout << "Converted to short int: " << hours << '\n';
+    vec = GetVectorOfLine<int>(1);
+    time2.AddMinutes(vec[0]);
 
-  if (time2) {
-    std::cout << "Boolean conversion: Time is not zero.\n";
-  } else {
-    std::cout << "Boolean conversion: Time is zero.\n";
-  }
+    std::cout << "Result: " << time2 << "\n\n";
 
-  std::vector vec2 = GetVectorOfLine<unsigned int>(1);
 
-  Time time4 = time2 + vec2[0];
-  std::cout << "After adding " << vec[0] <<" minutes: ";
-  std::cout << time4 << std::endl;
+    std::cout << "[5] Prefix increment (++time)\n";
+    std::cout << "Before: " << time2 << "\n";
+    std::cout << "Result: " << ++time2 << "\n";
+    std::cout << "After:  " << time2 << "\n\n";
 
-  Time time5 = time2 - vec2[0];
-  std::cout << "After subtracting " << vec[0] << " minutes: ";
-  std::cout << time5 << std::endl;
+
+    std::cout << "[6] Postfix increment (time++)\n";
+    std::cout << "Before: " << time2 << "\n";
+    std::cout << "Returned value: " << time2++ << "\n";
+    std::cout << "After:          " << time2 << "\n\n";
+
+
+    std::cout << "[7] Prefix decrement (--time)\n";
+    std::cout << "Before: " << time2 << "\n";
+    std::cout << "Result: " << --time2 << "\n";
+    std::cout << "After:  " << time2 << "\n\n";
+
+
+    std::cout << "[8] Postfix decrement (time--)\n";
+    std::cout << "Before: " << time2 << "\n";
+    std::cout << "Returned value: " << time2-- << "\n";
+    std::cout << "After:          " << time2 << "\n\n";
+
+
+    std::cout << "[9] Conversion to short int\n";
+    short int hours = static_cast<short int>(time2);
+    std::cout << "Time: " << time2 << "\n";
+    std::cout << "Converted value: " << hours << "\n\n";
+
+
+    std::cout << "[10] Boolean conversion\n";
+    std::cout << "Time: " << time2 << "\n";
+
+    if (time2) {
+        std::cout << "Result: true (time is not zero)\n\n";
+    }
+    else {
+        std::cout << "Result: false (time is zero)\n\n";
+    }
+
+
+    std::cout << "[11] Addition operator (+)\n";
+    std::cout << "Current time: " << time2 << "\n";
+    std::cout << "Enter minutes to add: ";
+
+    auto vec2 = GetVectorOfLine<unsigned int>(1);
+
+    Time time4 = time2 + vec2[0];
+
+    std::cout << "Expression: time + " << vec2[0] << "\n";
+    std::cout << "Result: " << time4 << "\n\n";
+
+
+    std::cout << "[12] Subtraction operator (-)\n";
+    std::cout << "Current time: " << time2 << "\n";
+    std::cout << "Enter minutes to subtract: ";
+
+    vec2 = GetVectorOfLine<unsigned int>(1);
+
+    Time time5 = time2 - vec2[0];
+
+    std::cout << "Expression: time - " << vec2[0] << "\n";
+    std::cout << "Result: " << time5 << "\n\n";
+
+
 }
