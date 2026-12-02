@@ -72,5 +72,5 @@
 
 ## Тестирование программы
 
-[фото 1](./pictures/task_1.png)
-[фото 2](./pictures/task_2.png)
+#![фото 1](./pictures/task_1.png)
+#![фото 2](./pictures/task_2.png)
