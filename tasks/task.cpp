@@ -13,13 +13,20 @@ unsigned int Time::GetMinutes() const {
     return minutes_;
 }
 
+void Time::ValidateTime() {
+    hours_ += minutes_ / 60;
+    minutes_ %= 60;
+    hours_ %= 24;
+}
+
 Time::Time()
     : hours_(0),
       minutes_(0) {}
 
 Time::Time(unsigned int minutes) {
-  hours_ = (minutes / 60) % 24;
-  minutes_ = minutes % 60;
+    hours_ = minutes / 60;
+    minutes_ = minutes % 60;
+    ValidateTime();
 }
 
 Time::Time(const Time& other)
@@ -27,75 +34,77 @@ Time::Time(const Time& other)
       minutes_(other.minutes_) {}
 
 Time Time::AddMinutes(unsigned int minutes) {
-  hours_ += (minutes_ + minutes) / 60;
-  minutes_ = (minutes_ + minutes) % 60;
+    minutes_ += minutes;
+    ValidateTime();
 
-  return *this;
+    return *this;
 }
 
 Time& Time::operator++() {
-  *this = *this + 1u;
-  return *this;
+    *this = *this + 1u;
+    return *this;
 }
 
 Time Time::operator++(int) {
-  Time old_time(*this);
-  ++(*this);
-  return old_time;
+    Time old_time(*this);
+    ++(*this);
+    return old_time;
 }
 
 Time& Time::operator--() {
-  *this = *this - 1u;
-  return *this;
+    *this = *this - 1u;
+    return *this;
 }
 
 Time Time::operator--(int) {
-  Time old_time(*this);
-  --(*this);
-  return old_time;
+    Time old_time(*this);
+    --(*this);
+    return old_time;
 }
 
 Time::operator short int() const {
-  return hours_;
+    return hours_;
 }
 
 Time::operator bool() const {
-  return hours_ != 0 || minutes_ != 0;
+    return hours_ != 0 || minutes_ != 0;
 }
 
 void Time::Print() const {
-  std::cout << (hours_ < 10 ? "0" : "") << hours_ << ":"
-            << (minutes_ < 10 ? "0" : "") << minutes_ << '\n';
+    std::cout << (hours_ < 10 ? "0" : "") << hours_ << ":"
+              << (minutes_ < 10 ? "0" : "") << minutes_ << '\n';
 }
 
 Time Time::operator+(unsigned int minutes) {
-  Time result(*this);
+    Time result(*this);
 
-  result.hours_ += (result.minutes_ + minutes) / 60;
-  result.minutes_ = (result.minutes_ + minutes) % 60;
+    result.minutes_ += minutes;
+    result.ValidateTime();
 
-  return result;
+    return result;
 }
 
 Time Time::operator-(unsigned int minutes) {
-  Time result(*this);
+    Time result(*this);
 
-  unsigned int total_minutes = result.hours_ * 60 + result.minutes_;
-  if (total_minutes < minutes) {
-      total_minutes = 0;
-  } else {
-    total_minutes = (total_minutes + 1440 - minutes % 1440) % 1440;
-  }
+    unsigned int total_minutes = result.hours_ * 60 + result.minutes_;
 
-  result.hours_ = total_minutes / 60;
-  result.minutes_ = total_minutes % 60;
+    if (total_minutes < minutes) {
+        total_minutes = 0;
+    } else {
+        total_minutes -= minutes;
+    }
 
-  return result;
+    result.hours_ = total_minutes / 60;
+    result.minutes_ = total_minutes % 60;
+    result.ValidateTime();
+
+    return result;
 }
 
 std::ostream& operator<<(std::ostream& out, const Time& time) {
     out << (time.hours_ < 10 ? "0" : "") << time.hours_ << ":"
-              << (time.minutes_ < 10 ? "0" : "") << time.minutes_;
+        << (time.minutes_ < 10 ? "0" : "") << time.minutes_;
     return out;
 }
 
